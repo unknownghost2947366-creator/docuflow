@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DocuFlow — Documentary Creator Workspace</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--text:#e6edf3;--muted:#9da7b3;--accent:#e6a23c;--green:#3fb950}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:24px max(20px,calc((100vw - 1100px)/2));border-bottom:1px solid var(--line);background:#111820}
+h1{margin:0;font-size:27px}header p{margin:5px 0 0;color:var(--muted)}
+main{max-width:1100px;margin:24px auto;padding:0 18px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+button,.button{border:1px solid var(--line);background:#212832;color:var(--text);padding:10px 14px;border-radius:9px;cursor:pointer;font-weight:600}
+button.primary{background:var(--accent);border-color:var(--accent);color:#171717}
+button:hover{filter:brightness(1.12)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button.active{border-color:var(--accent);color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}
+.card h2{font-size:18px;margin:0 0 13px}
+label{display:block;color:var(--muted);font-size:13px;margin:11px 0 5px}
+input,textarea,select{width:100%;background:#0d1117;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+textarea{min-height:105px;resize:vertical}
+input:focus,textarea:focus{outline:1px solid var(--accent);border-color:var(--accent)}
+.full{grid-column:1/-1}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row input{flex:1;min-width:180px}
+.item{border:1px solid var(--line);border-radius:9px;padding:11px;margin:9px 0;background:#111820}
+.item strong{display:block}.item small{color:var(--muted);overflow-wrap:anywhere}
+.item button{padding:5px 9px;margin-top:7px;font-size:12px}
+.muted{color:var(--muted)}.hidden{display:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.check{display:flex;gap:9px;align-items:center;margin:10px 0;color:var(--text)}
+.check input{width:auto}
+footer{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.full{grid-column:auto}header{padding:20px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎬 DocuFlow</h1>
+  <p>A simple, local-first workspace for research-led documentary creators.</p>
+</header>
+<main>
+  <div class="toolbar">
+    <button class="primary" id="newProject">New project</button>
+    <button id="exportBtn">Export project (.json)</button>
+    <button id="markdownBtn">Export production brief (.md)</button>
+    <label class="button" style="margin:0">Import project <input id="importFile" type="file" accept=".json,application/json" hidden></label>
+  </div>
+  <section class="card" style="margin-bottom:16px">
+    <div class="grid">
+      <div><label for="projectTitle">Project title</label><input id="projectTitle" placeholder="e.g. Could humans travel through time?"></div>
+      <div><label for="projectType">Category</label><select id="projectType"><option>Science</option><option>Space</option><option>Mystery</option><option>History</option><option>Technology</option><option>Other</option></select></div>
+    </div>
+    <label for="projectGoal">Core question / documentary angle</label>
+    <textarea id="projectGoal" placeholder="What question will this documentary answer?"></textarea>
+  </section>
+  <nav class="tabs">
+    <button class="active" data-tab="research">Research</button>
+    <button data-tab="script">Script</button>
+    <button data-tab="scenes">Scenes & B-roll</button>
+    <button data-tab="checklist">Production checklist</button>
+  </nav>
+  <section id="research" class="tabPanel">
+    <div class="grid">
+      <div class="card">
+        <h2>Add a research source</h2>
+        <label for="sourceName">Source / article title</label><input id="sourceName" placeholder="Title of the source">
+        <label for="sourceUrl">URL</label><input id="sourceUrl" type="url" placeholder="https://...">
+        <label for="sourceNote">What does it support?</label><textarea id="sourceNote" placeholder="Summarise the useful fact and note any uncertainty."></textarea>
+        <div class="actions"><button class="primary" id="addSource">Add source</button></div>
+      </div>
+      <div class="card"><h2>Research library</h2><div id="sourceList" class="muted">No sources added yet.</div></div>
+    </div>
+  </section>
+  <section id="script" class="tabPanel hidden">
+    <div class="card">
+      <h2>Script sections</h2>
+      <p class="muted">Break the narration into a hook, explanation, evidence and conclusion.</p>
+      <label for="sectionTitle">Section title</label><input id="sectionTitle" placeholder="e.g. The mystery begins">
+      <label for="sectionText">Voiceover draft</label><textarea id="sectionText" placeholder="Write or paste your narration here..."></textarea>
+      <div class="actions"><button class="primary" id="addSection">Add script section</button></div>
+      <div id="scriptList"></div>
+    </div>
+  </section>
+  <section id="scenes" class="tabPanel hidden">
+    <div class="card">
+      <h2>Scene planner & B-roll tracker</h2>
+      <div class="grid">
+        <div><label for="sceneName">Scene / beat</label><input id="sceneName" placeholder="e.g. Scientists test the idea"></div>
+        <div><label for="sceneDuration">Estimated duration</label><input id="sceneDuration" placeholder="e.g. 00:18"></div>
+      </div>
+      <label for="sceneVisual">Visual / B-roll to find</label><textarea id="sceneVisual" placeholder="Describe the exact footage, image or animation needed."></textarea>
+      <label for="sceneSearch">Search keywords / source website</label><input id="sceneSearch" placeholder="e.g. laboratory time dilation experiment, NASA">
+      <div class="actions"><button class="primary" id="addScene">Add scene</button></div>
+      <div id="sceneList"></div>
+    </div>
+  </section>
+  <section id="checklist" class="tabPanel hidden">
+    <div class="card">
+      <h2>Production checklist</h2>
+      <div id="checkList"></div>
+      <p class="muted">Tick items as you complete the documentary.</p>
+    </div>
+  </section>
+  <p class="muted" style="margin-top:16px">Privacy note: your project is stored in this browser on this device. Export a JSON backup before clearing browser data. No account or API key is required.</p>
+</main>
+<footer>DocuFlow · Open-source starter project · Built for independent documentary creators</footer>
+<script>
+const $ = id => document.getElementById(id);
+const defaultData = () => ({title:"",category:"Science",goal:"",sources:[],sections:[],scenes:[],checks:[
+"Define the central question","Verify important claims with reliable sources","Write and review the narration","Collect licensed or permission-cleared visuals","Record or generate the voiceover","Edit the video and check pacing","Add citations / credits where needed","Watch the final export before publishing"
+]});
+let data = defaultData();
+function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function syncFields(){ $("projectTitle").value=data.title; $("projectType").value=data.category; $("projectGoal").value=data.goal; render(); }
+function save(){data.title=$("projectTitle").value;data.category=$("projectType").value;data.goal=$("projectGoal").value;try{localStorage.setItem("docuflow-project",JSON.stringify(data));}catch(e){}}
+function render(){
+ $("sourceList").innerHTML=data.sources.length?data.sources.map((x,i)=>`<div class="item"><strong>${esc(x.name)}</strong><small>${esc(x.url)}</small><p>${esc(x.note)}</p><button data-remove="sources" data-index="${i}">Remove</button></div>`).join(""):"No sources added yet.";
+ $("scriptList").innerHTML=data.sections.map((x,i)=>`<div class="item"><strong>${esc(x.title)}</strong><p>${esc(x.text).replace(/\n/g,"<br>")}</p><button data-remove="sections" data-index="${i}">Remove</button></div>`).join("");
+ $("sceneList").innerHTML=data.scenes.map((x,i)=>`<div class="item"><strong>${esc(x.name)} <small>(${esc(x.duration)})</small></strong><p>${esc(x.visual)}</p><small>Search: ${esc(x.search)}</small><br><button data-remove="scenes" data-index="${i}">Remove</button></div>`).join("");
+ $("checkList").innerHTML=data.checks.map((x,i)=>`<label class="check"><input type="checkbox" data-check="${i}" ${x.done?"checked":""}> ${esc(x.text||x)}</label>`).join("");
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tabPanel").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));}));
+$("projectTitle").addEventListener("input",save);$("projectType").addEventListener("change",save);$("projectGoal").addEventListener("input",save);
+$("addSource").onclick=()=>{if(!$("sourceName").value.trim())return alert("Add a source title first.");data.sources.push({name:$("sourceName").value.trim(),url:$("sourceUrl").value.trim(),note:$("sourceNote").value.trim()});["sourceName","sourceUrl","sourceNote"].forEach(x=>$(x).value="");save();render();};
+$("addSection").onclick=()=>{if(!$("sectionTitle").value.trim()||!$("sectionText").value.trim())return alert("Add a section title and voiceover draft.");data.sections.push({title:$("sectionTitle").value.trim(),text:$("sectionText").value.trim()});$("sectionTitle").value="";$("sectionText").value="";save();render();};
+$("addScene").onclick=()=>{if(!$("sceneName").value.trim())return alert("Add a scene name first.");data.scenes.push({name:$("sceneName").value.trim(),duration:$("sceneDuration").value.trim(),visual:$("sceneVisual").value.trim(),search:$("sceneSearch").value.trim()});["sceneName","sceneDuration","sceneVisual","sceneSearch"].forEach(x=>$(x).value="");save();render();};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(b){data[b.dataset.remove].splice(Number(b.dataset.index),1);save();render();}});
+document.addEventListener("change",e=>{if(e.target.dataset.check!==undefined){const i=Number(e.target.dataset.check);data.checks[i]={text:typeof data.checks[i]==="string"?data.checks[i]:data.checks[i].text,done:e.target.checked};save();}});
+$("newProject").onclick=()=>{if(!confirm("Start a new project? Export your current project first if you need it."))return;data=defaultData();save();syncFields();};
+$("exportBtn").onclick=()=>{save();download(JSON.stringify(data,null,2),(data.title||"docuflow-project").replace(/[^a-z0-9-_]/gi,"-")+".json","application/json");};
+$("markdownBtn").onclick=()=>{save();let md=`# ${data.title||"Untitled documentary"}\n\n**Category:** ${data.category}\n\n## Core question\n${data.goal}\n\n## Research sources\n`+data.sources.map(s=>`- **${s.name}** — ${s.url}\n  - ${s.note}`).join("\n")+`\n\n## Script\n`+data.sections.map(s=>`### ${s.title}\n${s.text}`).join("\n\n")+`\n\n## Scenes & B-roll\n`+data.scenes.map(s=>`### ${s.name} (${s.duration})\n${s.visual}\n\nSearch: ${s.search}`).join("\n\n")+`\n\n## Production checklist\n`+data.checks.map(c=>`- [${c.done?"x":" "}] ${c.text||c}`).join("\n");download(md,(data.title||"docuflow-brief").replace(/[^a-z0-9-_]/gi,"-")+".md","text/markdown");};
+function download(content,name,type){const a=document.createElement("a"),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
+$("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const incoming=JSON.parse(await f.text());if(!incoming||!Array.isArray(incoming.sources)||!Array.isArray(incoming.sections)||!Array.isArray(incoming.scenes))throw Error();data={...defaultData(),...incoming};save();syncFields();alert("Project imported.");}catch(err){alert("This file doesn't look like a DocuFlow project.");}e.target.value="";};
+try{const stored=localStorage.getItem("docuflow-project");if(stored)data={...defaultData(),...JSON.parse(stored)};}catch(e){}syncFields();
+</script>
+</body></html>
